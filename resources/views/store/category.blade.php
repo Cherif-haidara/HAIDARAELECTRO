@@ -1,0 +1,45 @@
+@extends('layouts.store')
+
+@section('title', $category->name . ' — HAIDARAELECTRO')
+
+@section('content')
+<section class="section-container" style="padding-top:45px;padding-bottom:60px">
+    <div class="section-heading">
+        <div>
+            <span class="section-eyebrow">CATÉGORIE</span>
+            <h2>{{ $category->name }}</h2>
+            <p>{{ $category->description ?: 'Découvrez les produits de cette catégorie.' }}</p>
+        </div>
+        <a href="{{ route('store.categories') }}" class="text-link">Toutes les catégories →</a>
+    </div>
+
+    @if($products->isNotEmpty())
+        <div class="products-grid">
+            @foreach($products as $product)
+                <article class="product-card">
+                    <div class="product-card-image">
+                        <a href="{{ route('store.product', $product->slug) }}" style="display:block;">
+                            @if($product->primaryImage)
+                                <img src="{{ \Illuminate\Support\Facades\Storage::url($product->primaryImage->image_path) }}" alt="{{ $product->primaryImage->alt_text ?: $product->name }}" loading="lazy">
+                            @else
+                                <div class="product-image-placeholder"><span>📦</span></div>
+                            @endif
+                        </a>
+                    </div>
+                    <div class="product-card-body">
+                        <h3><a href="{{ route('store.product', $product->slug) }}" style="color:inherit;text-decoration:none;">{{ $product->name }}</a></h3>
+                        @if($product->short_description)<p class="product-card-description">{{ $product->short_description }}</p>@endif
+                        <div class="product-card-price">{{ number_format((int)$product->selling_price, 0, ',', ' ') }} GNF</div>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+        <div style="margin-top:30px">{{ $products->links() }}</div>
+    @else
+        <div class="empty-products">
+            <h3>Aucun produit disponible dans cette catégorie</h3>
+            <p>Notre sélection sera bientôt enrichie.</p>
+        </div>
+    @endif
+</section>
+@endsection

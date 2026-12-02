@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class StoreController extends Controller
+{
+    private function publishedProducts()
+    {
+        return Product::query()
+            ->where('status', 'published')
+            ->where(function ($query) {
+                $query->whereNull('published_at')
+                    ->orWhere('published_at', '<=', now());
+            })
+            ->with(['category', 'brand', 'primaryImage']);
+    }
+
+    public function products(Request $request)
+    {
+        $query = $this->publishedProducts();
+
+        if ($request->filled('q')) {
+            $search = trim($request->input('q'));
+
+            $query->where(function ($builder) use ($search) {
+                $builder->where('name', 'like', "%{$search}%")
+                    ->orWhere('short_description', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $category = Category::query()
+                ->where('slug', $request->input('category'))
+                ->where('is_active', true)
+                ->firstOrFail();
+
+            $categoryIds = collect([$category->id])
+                ->merge($category->children()->where('is_active', true)->pluck('id'));
+
+            $query->whereIn('category_id', $categoryIds);
+        }
+
+        $products = $query->latest()->paginate(12)->withQueryString();
+
+        $categories = Category::query()
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('store.products', compact('products', 'categories'));
+    }
+
+    public function showProduct(Product $product)
+    {
+        abort_unless(
+            $product->status === 'published'
+            && ($product->published_at === null || $product->published_at->lte(now())),
+            404
+        );
+
+        $product->load([
+            'category',
+            'brand',
+            'images' => function ($query) {
+                $query->orderByDesc('is_primary')
+                    ->orderBy('sort_order')
+                    ->orderBy('id');
+            },
+            'primaryImage',
+        ]);
+
+        return view('store.product', compact('product'));
+    }
+
+    public function categories()
+    {
+        $categories = Category::query()
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->with([
+                'children' => function ($query) {
+                    $query->where('is_active', true)
+                        ->orderBy('sort_order')
+                        ->orderBy('name');
+                },
+            ])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('store.categories', compact('categories'));
+    }
+
+    public function category(Category $category)
+    {
+        abort_unless($category->is_active, 404);
+
+        $categoryIds = collect([$category->id])
+            ->merge($category->children()->where('is_active', true)->pluck('id'));
+
+        $products = $this->publishedProducts()
+            ->whereIn('category_id', $categoryIds)
+            ->latest()
+            ->paginate(12);
+
+        return view('store.category', compact('category', 'products'));
+    }
+
+    public function promotions()
+    {
+        return view('store.promotions');
+    }
+
+    public function contact()
+    {
+        return view('store.contact');
+    }
+
+    public function account()
+    {
+        return view('store.account');
+    }
+
+    public function cart()
+    {
+        return view('store.cart');
+    }
+}
