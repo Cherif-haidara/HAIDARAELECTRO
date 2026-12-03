@@ -103,6 +103,31 @@
         font-weight: 900;
     }
 
+    .product-detail-old-price {
+        color: #94A3B8;
+        font-size: 17px;
+        text-decoration: line-through;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .product-detail-promo-price {
+        color: #DC2626;
+        font-size: 32px;
+        font-weight: 900;
+    }
+
+    .product-detail-savings {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 7px 12px;
+        background: #FEF2F2;
+        color: #B91C1C;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
     .product-detail-description {
         margin-top: 25px;
         color: #475569;
@@ -210,9 +235,23 @@
                 </div>
             @endif
 
-            <div class="product-detail-price">
-                {{ number_format((int) $product->selling_price, 0, ',', ' ') }} GNF
-            </div>
+            @if($product->discount_amount > 0)
+                <div class="product-detail-price">
+                    <div class="product-detail-old-price">
+                        {{ number_format((int) $product->selling_price, 0, ',', ' ') }} GNF
+                    </div>
+                    <div class="product-detail-promo-price">
+                        {{ number_format((int) $product->discounted_price, 0, ',', ' ') }} GNF
+                    </div>
+                    <div class="product-detail-savings">
+                        Vous économisez {{ number_format((int) $product->discount_amount, 0, ',', ' ') }} GNF
+                    </div>
+                </div>
+            @else
+                <div class="product-detail-price">
+                    {{ number_format((int) $product->selling_price, 0, ',', ' ') }} GNF
+                </div>
+            @endif
 
             <form action="{{ route('store.cart.add', $product) }}" method="POST" style="margin-top:25px">
                 @csrf

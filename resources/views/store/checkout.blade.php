@@ -167,6 +167,14 @@
                             <div>
                                 <div class="checkout-product-name">{{ $item['product']->name }}</div>
                                 <div class="checkout-muted">Quantité : {{ $item['quantity'] }}</div>
+                                @if($item['discount_amount'] > 0)
+                                    <div class="checkout-muted" style="text-decoration:line-through">
+                                        {{ number_format($item['regular_subtotal'], 0, ',', ' ') }} GNF
+                                    </div>
+                                    <div style="color:#DC2626;font-size:12px;font-weight:700">
+                                        Remise : -{{ number_format($item['discount_amount'], 0, ',', ' ') }} GNF
+                                    </div>
+                                @endif
                                 @unless ($item['is_available'])
                                     <div class="checkout-error">Stock insuffisant</div>
                                 @endunless
@@ -177,8 +185,16 @@
 
                     <div class="checkout-summary-item">
                         <span>Sous-total</span>
-                        <strong>{{ number_format($total, 0, ',', ' ') }} GNF</strong>
+                        <strong>{{ number_format($regularTotal, 0, ',', ' ') }} GNF</strong>
                     </div>
+                    @if($discountTotal > 0)
+                        <div class="checkout-summary-item">
+                            <span style="color:#DC2626">Réductions</span>
+                            <strong style="color:#DC2626">
+                                -{{ number_format($discountTotal, 0, ',', ' ') }} GNF
+                            </strong>
+                        </div>
+                    @endif
                     <div class="checkout-summary-item">
                         <span>Livraison</span>
                         <strong>Gratuite</strong>

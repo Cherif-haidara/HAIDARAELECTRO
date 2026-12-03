@@ -16,7 +16,7 @@ class StoreController extends Controller
                 $query->whereNull('published_at')
                     ->orWhere('published_at', '<=', now());
             })
-            ->with(['category', 'brand', 'primaryImage']);
+            ->with(['category', 'brand', 'primaryImage', 'promotion']);
     }
 
     public function products(Request $request)
@@ -75,6 +75,7 @@ class StoreController extends Controller
                     ->orderBy('id');
             },
             'primaryImage',
+            'promotion',
         ]);
 
         return view('store.product', compact('product'));
@@ -116,7 +117,24 @@ class StoreController extends Controller
 
     public function promotions()
     {
-        return view('store.promotions');
+        $now = now();
+
+        $products = $this->publishedProducts()
+            ->whereHas('promotion', function ($query) use ($now) {
+                $query->where('is_active', true)
+                    ->where(function ($dates) use ($now) {
+                        $dates->whereNull('starts_at')
+                            ->orWhere('starts_at', '<=', $now);
+                    })
+                    ->where(function ($dates) use ($now) {
+                        $dates->whereNull('ends_at')
+                            ->orWhere('ends_at', '>=', $now);
+                    });
+            })
+            ->latest()
+            ->paginate(12);
+
+        return view('store.promotions', compact('products'));
     }
 
     public function contact()

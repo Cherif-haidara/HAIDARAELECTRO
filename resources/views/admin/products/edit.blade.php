@@ -298,6 +298,61 @@
                 </div>
             </div>
 
+            <h2 class="section-title">Promotion commerciale</h2>
+
+            @php
+                $promotion = $product->promotion;
+            @endphp
+
+            <div class="grid">
+                <div class="field full">
+                    <div class="checkbox">
+                        <input id="promotion_enabled" name="promotion_enabled"
+                               type="checkbox" value="1"
+                               @checked(old('promotion_enabled', $promotion?->is_active ?? false))>
+                        <label for="promotion_enabled">Activer une promotion sur ce produit</label>
+                    </div>
+                    <small>Décochez cette case pour désactiver la promotion sans effacer ses paramètres.</small>
+                </div>
+
+                <div class="field">
+                    <label for="discount_type">Type de réduction</label>
+                    <select id="discount_type" name="discount_type">
+                        <option value="percentage"
+                            @selected(old('discount_type', $promotion?->discount_type ?? 'percentage') === 'percentage')>
+                            Pourcentage (%)
+                        </option>
+                        <option value="fixed_amount"
+                            @selected(old('discount_type', $promotion?->discount_type) === 'fixed_amount')>
+                            Montant fixe (GNF)
+                        </option>
+                    </select>
+                    @error('discount_type') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="field">
+                    <label for="discount_value">Valeur de la réduction</label>
+                    <input id="discount_value" name="discount_value"
+                           type="number" min="1" step="1"
+                           value="{{ old('discount_value', $promotion?->discount_value) }}">
+                    @error('discount_value') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="field">
+                    <label for="starts_at">Début de la promotion</label>
+                    <input id="starts_at" name="starts_at" type="datetime-local"
+                           value="{{ old('starts_at', $promotion?->starts_at?->format('Y-m-d\TH:i')) }}">
+                    @error('starts_at') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="field">
+                    <label for="ends_at">Fin de la promotion</label>
+                    <input id="ends_at" name="ends_at" type="datetime-local"
+                           value="{{ old('ends_at', $promotion?->ends_at?->format('Y-m-d\TH:i')) }}">
+                    @error('ends_at') <span class="error">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
             <h2 class="section-title">Référencement (SEO)</h2>
 
             <div class="grid">

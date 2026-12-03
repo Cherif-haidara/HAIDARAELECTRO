@@ -63,15 +63,43 @@
             <section class="detail-card">
                 <h2>Articles commandés</h2>
                 @foreach($order->items as $item)
+                    @php
+                        $promotionSnapshot = $item->product_options['promotion'] ?? null;
+                    @endphp
+
                     <div class="detail-product">
-                        <div>
+                        <div class="detail-product-information">
                             <strong>{{ $item->product_name }}</strong>
+
                             @if($item->product_sku)
                                 <span>Référence : {{ $item->product_sku }}</span>
                             @endif
+
                             <span>Quantité : {{ $item->quantity }}</span>
+
+                            @if($promotionSnapshot && $item->discount_amount > 0)
+                                <span class="detail-promotion-label">PROMOTION APPLIQUÉE</span>
+                                <span class="detail-promotion-saving">
+                                    Économie :
+                                    {{ number_format($item->discount_amount, 0, ',', ' ') }}
+                                    {{ $order->currency }}
+                                </span>
+                            @endif
                         </div>
-                        <strong>{{ number_format($item->line_total, 0, ',', ' ') }} {{ $order->currency }}</strong>
+
+                        <div class="detail-product-pricing">
+                            @if($promotionSnapshot && $item->discount_amount > 0)
+                                <span class="detail-product-old-price">
+                                    {{ number_format($item->line_subtotal, 0, ',', ' ') }}
+                                    {{ $order->currency }}
+                                </span>
+                            @endif
+
+                            <strong>
+                                {{ number_format($item->line_total, 0, ',', ' ') }}
+                                {{ $order->currency }}
+                            </strong>
+                        </div>
                     </div>
                 @endforeach
 

@@ -55,9 +55,21 @@
                             {{ $item['product']->name }}
                         </h3>
 
-                        <p style="color:#2563EB;font-weight:800">
-                            {{ number_format((int)$item['product']->selling_price, 0, ',', ' ') }} GNF
-                        </p>
+                        @if($item['discount_amount'] > 0)
+                            <p style="margin:8px 0;color:#64748B;text-decoration:line-through;font-size:14px">
+                                {{ number_format((int)$item['product']->selling_price, 0, ',', ' ') }} GNF
+                            </p>
+                            <p style="color:#DC2626;font-size:13px;font-weight:800;margin:4px 0">
+                                PROMOTION
+                            </p>
+                            <p style="color:#2563EB;font-weight:800;margin:4px 0">
+                                {{ number_format((int)$item['product']->discounted_price, 0, ',', ' ') }} GNF
+                            </p>
+                        @else
+                            <p style="color:#2563EB;font-weight:800">
+                                {{ number_format((int)$item['product']->selling_price, 0, ',', ' ') }} GNF
+                            </p>
+                        @endif
 
                         <p style="color:#64748B;font-size:13px">
                             Stock disponible : {{ $item['available'] }}
@@ -96,7 +108,12 @@
                             </button>
                         </form>
 
-                        <p style="margin-top:12px;font-weight:800;color:#101D3A">
+                        @if($item['discount_amount'] > 0)
+                            <p style="margin-top:12px;color:#64748B;font-size:13px">
+                                Remise : -{{ number_format($item['discount_amount'], 0, ',', ' ') }} GNF
+                            </p>
+                        @endif
+                        <p style="margin-top:8px;font-weight:800;color:#101D3A">
                             Sous-total : {{ number_format($item['subtotal'], 0, ',', ' ') }} GNF
                         </p>
                     </div>
@@ -106,6 +123,16 @@
         </div>
 
         <div style="margin-top:30px;padding:24px;background:#F8FAFC;border-radius:14px;text-align:right">
+            @if($discountTotal > 0)
+                <p style="color:#64748B">
+                    Sous-total normal :
+                    {{ number_format($regularTotal, 0, ',', ' ') }} GNF
+                </p>
+                <p style="color:#DC2626;font-weight:700">
+                    Réductions :
+                    -{{ number_format($discountTotal, 0, ',', ' ') }} GNF
+                </p>
+            @endif
             <p style="color:#64748B">Total du panier</p>
             <h2 style="color:#2563EB">
                 {{ number_format($total, 0, ',', ' ') }} GNF

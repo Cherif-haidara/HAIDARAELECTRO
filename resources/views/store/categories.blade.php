@@ -3,21 +3,22 @@
 @section('title', 'Nos catégories — HAIDARAELECTRO')
 
 @section('content')
-<section class="categories-section section-container" style="padding-top:45px">
-    <div class="section-heading">
+<section class="categories-section categories-page section-container">
+
+    <div class="section-heading categories-page-heading">
         <div>
-            <span class="section-eyebrow">EXPLOREZ NOTRE UNIVERS</span>
-            <h2>Toutes nos catégories</h2>
-            <p>Choisissez une catégorie pour découvrir les produits disponibles.</p>
+            <span class="section-eyebrow">HAIDARAELECTRO · NOS UNIVERS</span>
+            <h2>Explorez nos univers</h2>
+            <p>Découvrez notre sélection de produits technologiques et d'équipements pour votre quotidien.</p>
         </div>
     </div>
 
     <div class="categories-grid">
         @forelse($categories as $category)
             <a href="{{ route('store.category', $category->slug) }}"
-               class="category-card category-photo-card">
+               class="category-horizontal-card">
 
-                <div class="category-card-media">
+                <div class="category-horizontal-image">
                     @if($category->image)
                         <img
                             src="{{ asset('storage/' . $category->image) }}"
@@ -25,28 +26,28 @@
                             loading="lazy"
                         >
                     @else
-                        <div class="category-image-placeholder">
-                            <span>Photo à ajouter</span>
+                        <div class="category-horizontal-placeholder">
+                            HAIDARAELECTRO
                         </div>
                     @endif
-                    <div class="category-photo-overlay"></div>
                 </div>
 
-                <div class="category-card-content">
+                <div class="category-horizontal-overlay"></div>
+
+                <div class="category-horizontal-content">
                     <h3>{{ $category->name }}</h3>
-
-                    @if($category->children->isNotEmpty())
-                        <p class="category-subcategories">
-                            {{ $category->children->take(4)->pluck('name')->implode(' · ') }}
-                        </p>
-                    @endif
-
-                    <span class="category-explore">Explorer la catégorie →</span>
+                    <span>
+                        {{ $category->children->count() }}
+                        sous-catégories
+                    </span>
                 </div>
+
+                <span class="category-horizontal-arrow" aria-hidden="true">↗</span>
             </a>
         @empty
             <p>Aucune catégorie disponible pour le moment.</p>
         @endforelse
     </div>
+
 </section>
 @endsection

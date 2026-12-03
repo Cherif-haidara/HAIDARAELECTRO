@@ -29,6 +29,11 @@
 
             <nav class="store-navigation" aria-label="Navigation principale">
                 <div class="store-navigation-inner">
+                    <a href="{{ url('/boutique') }}"
+                       class="nav-link {{ request()->is('boutique') ? 'active' : '' }}">
+                        ACCUEIL
+                    </a>
+
                     <a href="{{ route('store.products') }}"
                        class="nav-link {{ request()->routeIs('store.products', 'store.product') ? 'active' : '' }}">
                         SHOP

@@ -27,6 +27,7 @@ class CartController extends Controller
             ->where('status', 'published')
             ->with([
                 'primaryImage',
+                'promotion',
                 'inventories' => function ($query) {
                     $query->whereHas('warehouse', function ($warehouseQuery) {
                         $warehouseQuery
@@ -40,6 +41,8 @@ class CartController extends Controller
 
         $items = collect();
         $total = 0;
+        $regularTotal = 0;
+        $discountTotal = 0;
 
         foreach ($cart as $productId => $quantity) {
             $product = $products->get($productId);
@@ -53,20 +56,28 @@ class CartController extends Controller
                 ? $inventory->available_quantity
                 : 0;
 
-            $subtotal = (int) $product->selling_price * (int) $quantity;
+            $quantity = (int) $quantity;
+            $regularSubtotal = (int) $product->selling_price * $quantity;
+            $itemDiscount = (int) $product->discount_amount * $quantity;
+            $subtotal = $regularSubtotal - $itemDiscount;
+
+            $regularTotal += $regularSubtotal;
+            $discountTotal += $itemDiscount;
             $total += $subtotal;
 
             $items->push([
                 'product' => $product,
-                'quantity' => (int) $quantity,
+                'quantity' => $quantity,
                 'available' => $available,
+                'regular_subtotal' => $regularSubtotal,
+                'discount_amount' => $itemDiscount,
                 'subtotal' => $subtotal,
                 'is_available' => $warehouse !== null
                     && $available >= $quantity,
             ]);
         }
 
-        return view('store.cart', compact('items', 'total'));
+        return view('store.cart', compact('items', 'total', 'regularTotal', 'discountTotal'));
     }
 
     /**

@@ -57,12 +57,14 @@ class CheckoutController extends Controller
                 $query->whereNull('published_at')
                     ->orWhere('published_at', '<=', now());
             })
-            ->with('primaryImage')
+            ->with(['primaryImage', 'promotion'])
             ->get()
             ->keyBy('id');
 
         $items = collect();
         $total = 0;
+        $regularTotal = 0;
+        $discountTotal = 0;
 
         foreach ($cart as $productId => $quantity) {
             $product = $products->get($productId);
@@ -81,16 +83,22 @@ class CheckoutController extends Controller
                 : 0;
 
             $quantity = (int) $quantity;
-            $subtotal = (int) $product->selling_price * $quantity;
+            $regularSubtotal = (int) $product->selling_price * $quantity;
+            $itemDiscount = (int) $product->discount_amount * $quantity;
+            $subtotal = $regularSubtotal - $itemDiscount;
 
             $items->push([
                 'product' => $product,
                 'quantity' => $quantity,
                 'available' => $available,
+                'regular_subtotal' => $regularSubtotal,
+                'discount_amount' => $itemDiscount,
                 'subtotal' => $subtotal,
                 'is_available' => $available >= $quantity,
             ]);
 
+            $regularTotal += $regularSubtotal;
+            $discountTotal += $itemDiscount;
             $total += $subtotal;
         }
 
@@ -103,6 +111,8 @@ class CheckoutController extends Controller
         return view('store.checkout', compact(
             'items',
             'total',
+            'regularTotal',
+            'discountTotal',
             'warehouse'
         ));
     }
@@ -169,6 +179,9 @@ class CheckoutController extends Controller
                     $query->whereNull('published_at')
                         ->orWhere('published_at', '<=', now());
                 })
+                ->with(['promotion' => function ($query) {
+                    $query->lockForUpdate();
+                }])
                 ->orderBy('id')
                 ->get()
                 ->keyBy('id');
@@ -182,6 +195,7 @@ class CheckoutController extends Controller
 
             $preparedItems = [];
             $subtotal = 0;
+            $discountTotal = 0;
 
             foreach ($cart as $productId => $quantity) {
                 $productId = (int) $productId;
@@ -218,22 +232,49 @@ class CheckoutController extends Controller
                 }
 
                 $unitPrice = (int) $product->selling_price;
-                $lineTotal = $unitPrice * $quantity;
+                $promotion = $product->activePromotion();
+                $unitDiscount = $promotion
+                    ? (int) $product->discount_amount
+                    : 0;
+
+                $lineSubtotal = $unitPrice * $quantity;
+                $lineDiscount = $unitDiscount * $quantity;
+                $lineTotal = $lineSubtotal - $lineDiscount;
+
+                $productOptions = null;
+
+                if ($promotion && $unitDiscount > 0) {
+                    $productOptions = [
+                        'promotion' => [
+                            'id' => $promotion->id,
+                            'discount_type' => $promotion->discount_type,
+                            'discount_value' => (int) $promotion->discount_value,
+                            'unit_price_before_discount' => $unitPrice,
+                            'unit_discount' => $unitDiscount,
+                            'unit_price_after_discount' => $unitPrice - $unitDiscount,
+                            'starts_at' => $promotion->starts_at?->toIso8601String(),
+                            'ends_at' => $promotion->ends_at?->toIso8601String(),
+                        ],
+                    ];
+                }
 
                 $preparedItems[] = [
                     'product' => $product,
                     'inventory' => $inventory,
                     'quantity' => $quantity,
                     'unit_price' => $unitPrice,
+                    'line_subtotal' => $lineSubtotal,
+                    'discount_amount' => $lineDiscount,
                     'line_total' => $lineTotal,
+                    'product_options' => $productOptions,
                 ];
 
-                $subtotal += $lineTotal;
+                $subtotal += $lineSubtotal;
+                $discountTotal += $lineDiscount;
             }
 
             // Les frais de livraison restent à zéro pour cette première version.
             $shippingFee = 0;
-            $discountTotal = 0;
             $grandTotal = $subtotal + $shippingFee - $discountTotal;
 
             $order = Order::create([
@@ -280,9 +321,10 @@ class CheckoutController extends Controller
                     'quantity' => $quantity,
                     'unit_price' => $item['unit_price'],
                     'unit_cost' => $product->purchase_price,
-                    'line_subtotal' => $item['line_total'],
-                    'discount_amount' => 0,
+                    'line_subtotal' => $item['line_subtotal'],
+                    'discount_amount' => $item['discount_amount'],
                     'line_total' => $item['line_total'],
+                    'product_options' => $item['product_options'],
                 ]);
 
                 // Réserver le stock sans diminuer le stock physique.

@@ -161,6 +161,34 @@
             white-space: nowrap;
         }
 
+        .pdf-promotion-label {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 3px 5px;
+            background: #fff1f2;
+            color: #be123c;
+            font-size: 7px;
+            font-weight: bold;
+        }
+
+        .pdf-promotion-saving {
+            margin-top: 4px;
+            color: #15803d;
+            font-size: 8px;
+            font-weight: bold;
+        }
+
+        .pdf-old-price {
+            color: #94a3b8;
+            font-size: 8px;
+            text-decoration: line-through;
+        }
+
+        .pdf-new-price {
+            color: #be123c;
+            font-weight: bold;
+        }
+
         .totals-layout {
             width: 100%;
             margin-top: 12px;
@@ -394,6 +422,10 @@
     <tbody>
         @forelse($order->items as $item)
             <tr>
+                @php
+                    $promotionSnapshot = $item->product_options['promotion'] ?? null;
+                @endphp
+
                 <td>
                     <div class="product-name">{{ $item->product_name }}</div>
 
@@ -402,10 +434,28 @@
                             Référence : {{ $item->product_sku }}
                         </div>
                     @endif
+
+                    @if($promotionSnapshot && $item->discount_amount > 0)
+                        <div class="pdf-promotion-label">PROMOTION APPLIQUÉE</div>
+                        <div class="pdf-promotion-saving">
+                            Économie : {{ $money($item->discount_amount) }}
+                        </div>
+                    @endif
                 </td>
 
-                <td class="right numeric">{{ $money($item->unit_price) }}</td>
+                <td class="right numeric">
+                    @if($promotionSnapshot && $item->discount_amount > 0)
+                        <div class="pdf-old-price">{{ $money($item->unit_price) }}</div>
+                        <div class="pdf-new-price">
+                            {{ $money($promotionSnapshot['unit_price_after_discount'] ?? ($item->unit_price - (int) floor($item->discount_amount / max(1, $item->quantity)))) }}
+                        </div>
+                    @else
+                        {{ $money($item->unit_price) }}
+                    @endif
+                </td>
+
                 <td class="right numeric">{{ $item->quantity }}</td>
+
                 <td class="right numeric">
                     <strong>{{ $money($item->line_total) }}</strong>
                 </td>

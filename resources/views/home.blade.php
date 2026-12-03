@@ -93,71 +93,62 @@
         <a href="{{ route('store.products') }}" class="text-link">Voir tout <span>→</span></a>
     </div>
 
+
     @php
-        $categoryPresentation = [
-            'smartphones-telephonie' => [
-                'icon' => '📱',
-                'class' => 'category-blue',
-            ],
-            'ordinateurs-informatique' => [
-                'icon' => '💻',
-                'class' => 'category-purple',
-            ],
-            'accessoires-electroniques' => [
-                'icon' => '🎧',
-                'class' => 'category-orange',
-            ],
-            'televiseurs-multimedia' => [
-                'icon' => '📺',
-                'class' => 'category-green',
-            ],
-            'electromenager' => [
-                'icon' => '🏠',
-                'class' => 'category-teal',
-            ],
+        $categoryOrder = [
+            'smartphones-telephonie' => 1,
+            'ordinateurs-informatique' => 2,
+            'accessoires-electroniques' => 3,
+            'televiseurs-multimedia' => 4,
+            'electromenager' => 5,
+            'gadgets-electroniques' => 6,
         ];
+
+        $categoryIcons = [
+            'smartphones-telephonie' => '📱',
+            'ordinateurs-informatique' => '💻',
+            'accessoires-electroniques' => '🎧',
+            'televiseurs-multimedia' => '▣',
+            'electromenager' => '▤',
+            'gadgets-electroniques' => '◆',
+        ];
+
+        $orderedCategories = $categories
+            ->sortBy(fn ($category) => $categoryOrder[$category->slug] ?? 99)
+            ->values();
     @endphp
 
-    <div class="categories-grid">
-        @forelse ($categories as $category)
-            @php
-                $subcategories = $category->children;
-            @endphp
-
+    <div class="home-categories-grid">
+        @forelse ($orderedCategories as $category)
             <a
                 href="{{ route('store.category', $category->slug) }}"
-                class="category-card category-photo-card"
+                class="home-category-tile"
                 aria-label="Explorer {{ $category->name }}"
             >
-                <div class="category-card-media">
+                <div class="home-category-image">
                     @if ($category->image)
                         <img
                             src="{{ asset('storage/' . $category->image) }}"
                             alt="{{ $category->name }}"
                             loading="lazy"
                         >
-                    @else
-                        <div class="category-image-placeholder">
-                            <span>Photo à ajouter</span>
-                        </div>
                     @endif
-                    <div class="category-photo-overlay"></div>
                 </div>
 
-                <div class="category-card-content">
-                    <h3>{{ $category->name }}</h3>
+                <div class="home-category-info">
+                    <span class="home-category-icon">
+                        {{ $categoryIcons[$category->slug] ?? '◆' }}
+                    </span>
 
-                    @if ($subcategories->isNotEmpty())
-                        <p class="category-subcategories">
-                            {{ $subcategories->take(3)->pluck('name')->implode(' · ') }}
+                    <span class="home-category-text">
+                        <strong>{{ $category->name }}</strong>
+                        <small>
+                            {{ $category->children->count() }}
+                            sous-catégories
+                        </small>
+                    </span>
 
-                            @if ($subcategories->count() > 3)
-                                <strong>+{{ $subcategories->count() - 3 }}</strong>
-                            @endif
-                        </p>
-                    @endif
-
-                    <span class="category-explore">Explorer la catégorie →</span>
+                    <span class="home-category-arrow">→</span>
                 </div>
             </a>
         @empty

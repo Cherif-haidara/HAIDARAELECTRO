@@ -61,6 +61,59 @@ class Product extends Model
             ->orderBy('id');
     }
 
+    public function promotion(): HasOne
+    {
+        return $this->hasOne(ProductPromotion::class);
+    }
+
+    public function activePromotion(): ?ProductPromotion
+    {
+        $promotion = $this->relationLoaded('promotion')
+            ? $this->getRelation('promotion')
+            : $this->promotion()->first();
+
+        return $promotion && $promotion->isCurrentlyActive()
+            ? $promotion
+            : null;
+    }
+
+    public function getDiscountAmountAttribute(): int
+    {
+        $promotion = $this->activePromotion();
+
+        if (!$promotion) {
+            return 0;
+        }
+
+        $price = (int) $this->selling_price;
+
+        if ($price <= 1) {
+            return 0;
+        }
+
+        if ($promotion->discount_type === 'percentage') {
+            return min(
+                $price - 1,
+                (int) floor($price * $promotion->discount_value / 100)
+            );
+        }
+
+        return min($price - 1, $promotion->discount_value);
+    }
+
+    public function getDiscountedPriceAttribute(): int
+    {
+        return max(
+            0,
+            (int) $this->selling_price - $this->discount_amount
+        );
+    }
+
+    public function getHasActivePromotionAttribute(): bool
+    {
+        return $this->activePromotion() !== null;
+    }
+
     public function technicalAttributes(): HasMany
     {
         return $this->hasMany(ProductAttribute::class);
