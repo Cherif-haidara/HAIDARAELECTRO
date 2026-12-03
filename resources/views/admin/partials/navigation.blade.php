@@ -114,6 +114,21 @@
         <span>▣</span> Produits
     </a>
 
+    <a href="{{ route('admin.orders.index') }}"
+       class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+        <span>▤</span> Commandes
+    </a>
+
+    <a href="{{ route('admin.payments.index') }}"
+       class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
+        <span>₣</span> Paiements
+    </a>
+
+    <a href="{{ route('admin.deliveries.index') }}"
+       class="{{ request()->routeIs('admin.deliveries.*') ? 'active' : '' }}">
+        <span>➤</span> Livraisons
+    </a>
+
     <a href="{{ route('admin.stock.index') }}"
        class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}">
         <span>▥</span> Gestion du stock

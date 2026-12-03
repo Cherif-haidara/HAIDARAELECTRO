@@ -8,48 +8,44 @@
 
 <section class="hero-section" id="promotions">
     <div class="hero-content">
-        <span class="hero-tag">BIENVENUE CHEZ HAIDARAELECTRO</span>
 
-        <h1>La technologie<br>à votre <span>portée.</span></h1>
+        <span class="hero-tag">HAIDARA ELECTRO</span>
+
+        <h1>
+            La technologie au service<br>
+            de votre quotidien.
+        </h1>
 
         <p>
-            Découvrez les meilleurs équipements électroniques
-            et profitez d'une expérience d'achat simple et sécurisée.
+            <strong>Découvrez smartphones, ordinateurs, accessoires et électroménager au meilleur de vos besoins.</strong>
+        </p>
+
+        <p>
+            Profitez d’un achat simple et pratique,
+            avec livraison partout en Guinée.
+        </p>
+
+        <p class="hero-tagline">
+            <strong>La technologie qui simplifie votre vie.</strong>
         </p>
 
         <div class="hero-buttons">
-            <a href="{{ route('store.products') }}" class="btn-primary">Découvrir nos produits</a>
-            <a href="{{ route('store.categories') }}" class="btn-secondary">Explorer les catégories</a>
-        </div>
-
-        <div class="hero-benefits">
-            <div>
-                <strong>🇬🇳</strong>
-                <span>Livraison nationale</span>
-            </div>
-            <div>
-                <strong>✓</strong>
-                <span>Paiement sécurisé</span>
-            </div>
+            <a href="{{ route('store.products') }}" class="btn-primary">
+                Découvrir nos produits <span aria-hidden="true">→</span>
+            </a>
+            <a href="{{ route('store.categories') }}" class="btn-secondary">
+                Explorer les catégories
+            </a>
         </div>
     </div>
 
-    <div class="hero-visual">
-        <div class="hero-glow"></div>
-        <div class="hero-circle"></div>
-        <div class="hero-device">
-            <div class="device-screen">
-                <div class="device-camera"></div>
-                <div class="device-wallpaper"></div>
-            </div>
-        </div>
-        <div class="floating-card">
-            <span>✦</span>
-            <div>
-                <strong>High Tech</strong>
-                <small>Nouvelle génération</small>
-            </div>
-        </div>
+    <div class="hero-visual" aria-label="Casque audio premium">
+        <div class="hero-image-glow"></div>
+        <img
+            src="{{ asset('images/headphones-hero.jpg') }}"
+            alt="Casque audio sans fil noir sur fond sombre avec éclairage bleu"
+            fetchpriority="high"
+        >
     </div>
 </section>
 
@@ -125,34 +121,44 @@
     <div class="categories-grid">
         @forelse ($categories as $category)
             @php
-                $presentation = $categoryPresentation[$category->slug] ?? [
-                    'icon' => '🛍️',
-                    'class' => 'category-blue',
-                ];
-
                 $subcategories = $category->children;
             @endphp
 
             <a
                 href="{{ route('store.category', $category->slug) }}"
-                class="category-card {{ $presentation['class'] }}"
+                class="category-card category-photo-card"
                 aria-label="Explorer {{ $category->name }}"
             >
-                <span class="category-icon">{{ $presentation['icon'] }}</span>
+                <div class="category-card-media">
+                    @if ($category->image)
+                        <img
+                            src="{{ asset('storage/' . $category->image) }}"
+                            alt="{{ $category->name }}"
+                            loading="lazy"
+                        >
+                    @else
+                        <div class="category-image-placeholder">
+                            <span>Photo à ajouter</span>
+                        </div>
+                    @endif
+                    <div class="category-photo-overlay"></div>
+                </div>
 
-                <h3>{{ $category->name }}</h3>
+                <div class="category-card-content">
+                    <h3>{{ $category->name }}</h3>
 
-                @if ($subcategories->isNotEmpty())
-                    <p class="category-subcategories">
-                        {{ $subcategories->take(3)->pluck('name')->implode(' · ') }}
+                    @if ($subcategories->isNotEmpty())
+                        <p class="category-subcategories">
+                            {{ $subcategories->take(3)->pluck('name')->implode(' · ') }}
 
-                        @if ($subcategories->count() > 3)
-                            <strong>+{{ $subcategories->count() - 3 }}</strong>
-                        @endif
-                    </p>
-                @endif
+                            @if ($subcategories->count() > 3)
+                                <strong>+{{ $subcategories->count() - 3 }}</strong>
+                            @endif
+                        </p>
+                    @endif
 
-                <span>Explorer →</span>
+                    <span class="category-explore">Explorer la catégorie →</span>
+                </div>
             </a>
         @empty
             <p>Aucune catégorie disponible pour le moment.</p>

@@ -14,52 +14,86 @@
 
 <body>
     <div class="store-announcement">
-        Livraison nationale en Guinée
+        <span>LIVRAISON NATIONALE EN GUINÉE</span>
+        <span class="announcement-separator">|</span>
+        <span>UNE EXPÉRIENCE D'ACHAT SIMPLE ET SÉCURISÉE</span>
     </div>
 
     <header class="store-header">
         <div class="store-header-inner">
 
-            <a href="{{ route('home') }}" class="store-logo">
+            <a href="{{ route('home') }}" class="store-logo" aria-label="Accueil HAIDARAELECTRO">
                 <span class="logo-mark">H</span>
                 <span class="logo-name">HAIDARA<span>ELECTRO</span></span>
             </a>
 
-            <form class="store-search" action="{{ route('store.products') }}" method="GET">
-                <input
-                    type="search"
-                    name="q"
-                    placeholder="Rechercher un produit..."
-                    aria-label="Rechercher un produit"
-                >
-                <button type="submit" aria-label="Rechercher">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <path d="m16 16 4 4"></path>
-                    </svg>
-                </button>
-            </form>
+            <nav class="store-navigation" aria-label="Navigation principale">
+                <div class="store-navigation-inner">
+                    <a href="{{ route('store.products') }}"
+                       class="nav-link {{ request()->routeIs('store.products', 'store.product') ? 'active' : '' }}">
+                        SHOP
+                    </a>
+
+                    <a href="{{ route('store.categories') }}"
+                       class="nav-link {{ request()->routeIs('store.categories', 'store.category') ? 'active' : '' }}">
+                        CATÉGORIES
+                    </a>
+
+                    <a href="{{ route('store.products') }}" class="nav-link">
+                        NOUVEAUTÉS
+                    </a>
+
+                    <a href="{{ route('home') }}#produits" class="nav-link">
+                        MEILLEURES VENTES
+                    </a>
+
+                    <a href="{{ route('store.promotions') }}"
+                       class="nav-link {{ request()->routeIs('store.promotions') ? 'active' : '' }}">
+                        PROMOTIONS
+                    </a>
+
+                    <a href="{{ route('store.contact') }}"
+                       class="nav-link {{ request()->routeIs('store.contact') ? 'active' : '' }}">
+                        SUPPORT
+                    </a>
+                </div>
+            </nav>
 
             <div class="store-header-actions">
+
+                <form class="store-search" action="{{ route('store.products') }}" method="GET">
+                    <input
+                        type="search"
+                        name="q"
+                        placeholder="Rechercher..."
+                        aria-label="Rechercher un produit"
+                    >
+                    <button type="submit" aria-label="Rechercher">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m16 16 4 4"></path>
+                        </svg>
+                    </button>
+                </form>
+
                 @auth
                     @if (auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="header-action">
-                            <span>Administration</span>
+                        <a href="{{ route('admin.dashboard') }}" class="header-action admin-header-link">
+                            Administration
                         </a>
                     @endif
                 @endauth
 
-                <a href="{{ route('store.account') }}" class="header-action">
+                <a href="{{ route('store.account') }}" class="header-action" aria-label="Mon compte">
                     <span class="action-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                             <path d="M20 21a8 8 0 0 0-16 0"></path>
                             <circle cx="12" cy="8" r="4"></circle>
                         </svg>
                     </span>
-                    <span>Mon compte</span>
                 </a>
 
-                <a href="{{ route('store.cart') }}" class="header-action cart-action">
+                <a href="{{ route('store.cart') }}" class="header-action cart-action" aria-label="Panier">
                     <span class="action-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                             <path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"></path>
@@ -67,40 +101,30 @@
                             <circle cx="18" cy="21" r="1"></circle>
                         </svg>
                     </span>
-                    <span>Panier</span>
-                    <span class="cart-count">0</span>
+                    <span class="cart-count">{{ collect(session('cart', []))->sum() }}</span>
                 </a>
             </div>
 
-            <button class="mobile-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
+            <button class="mobile-menu-toggle" type="button"
+                    aria-label="Ouvrir le menu" aria-expanded="false">
+                <span></span><span></span><span></span>
             </button>
         </div>
-
-        <nav class="store-navigation">
-            <div class="store-navigation-inner">
-                <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Accueil</a>
-                <a href="{{ route('store.categories') }}" class="nav-link {{ request()->routeIs('store.categories', 'store.category') ? 'active' : '' }}">Catégories</a>
-                <a href="{{ route('store.products') }}" class="nav-link {{ request()->routeIs('store.products') ? 'active' : '' }}">Nos produits</a>
-                <a href="{{ route('store.promotions') }}" class="nav-link {{ request()->routeIs('store.promotions') ? 'active' : '' }}">Promotions</a>
-                <a href="{{ route('store.contact') }}" class="nav-link {{ request()->routeIs('store.contact') ? 'active' : '' }}">Contact</a>
-            </div>
-        </nav>
 
         <div class="mobile-navigation">
             @auth
                 @if (auth()->user()->is_admin)
-                    <a href="{{ route('admin.dashboard') }}">Tableau de bord</a>
+                    <a href="{{ route('admin.dashboard') }}">Administration</a>
                 @endif
             @endauth
-
-            <a href="{{ route('home') }}">Accueil</a>
-            <a href="{{ route('store.categories') }}">Catégories</a>
-            <a href="{{ route('store.products') }}">Nos produits</a>
-            <a href="{{ route('store.promotions') }}">Promotions</a>
-            <a href="{{ route('store.contact') }}">Contact</a>
+            <a href="{{ route('store.products') }}">SHOP</a>
+            <a href="{{ route('store.categories') }}">CATÉGORIES</a>
+            <a href="{{ route('store.products') }}">NOUVEAUTÉS</a>
+            <a href="{{ route('home') }}#produits">MEILLEURES VENTES</a>
+            <a href="{{ route('store.promotions') }}">PROMOTIONS</a>
+            <a href="{{ route('store.contact') }}">SUPPORT</a>
+            <a href="{{ route('store.account') }}">MON COMPTE</a>
+            <a href="{{ route('store.cart') }}">MON PANIER</a>
         </div>
     </header>
 

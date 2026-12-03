@@ -214,6 +214,54 @@
                 {{ number_format((int) $product->selling_price, 0, ',', ' ') }} GNF
             </div>
 
+            <form action="{{ route('store.cart.add', $product) }}" method="POST" style="margin-top:25px">
+                @csrf
+
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <label for="product-quantity" style="font-weight:700;color:#101D3A">
+                        Quantité :
+                    </label>
+
+                    <input
+                        type="number"
+                        id="product-quantity"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        max="99"
+                        required
+                        style="width:85px;padding:12px;border:1px solid #CBD5E1;border-radius:9px"
+                    >
+
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                        style="border:0;cursor:pointer;padding:14px 24px"
+                    >
+                        🛒 Ajouter au panier
+                    </button>
+                </div>
+            </form>
+
+            @if(session('success'))
+                <p style="margin-top:15px;color:#15803D;font-weight:700">
+                    {{ session('success') }}
+                </p>
+            @endif
+
+            @if(session('error'))
+                <p style="margin-top:15px;color:#DC2626;font-weight:700">
+                    {{ session('error') }}
+                </p>
+            @endif
+
+            @if($errors->any())
+                <p style="margin-top:15px;color:#DC2626;font-weight:700">
+                    {{ $errors->first() }}
+                </p>
+            @endif
+
+
             @if($product->short_description)
                 <p class="product-detail-description">
                     {{ $product->short_description }}

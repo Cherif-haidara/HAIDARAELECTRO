@@ -1,0 +1,94 @@
+@extends('layouts.store')
+
+@section('title', 'Commande confirmée')
+
+@section('content')
+<style>
+    .success-page{max-width:850px;margin:55px auto;padding:0 20px 60px;color:#172033}
+    .success-card{background:#fff;border:1px solid #e5eaf1;border-radius:18px;padding:35px;box-shadow:0 10px 35px rgba(15,23,42,.06)}
+    .success-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#dcfce7;color:#15803d;font-size:32px;margin-bottom:20px}
+    .success-card h1{font-size:28px;margin:0 0 10px}
+    .success-intro{color:#64748b;line-height:1.6}
+    .success-number{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:16px;margin:24px 0}
+    .success-number span{display:block;color:#64748b;font-size:13px;margin-bottom:5px}
+    .success-number strong{font-size:20px;letter-spacing:.5px}
+    .success-section{border-top:1px solid #e5eaf1;padding-top:20px;margin-top:22px}
+    .success-section h2{font-size:17px;margin:0 0 14px}
+    .success-line{display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:14px}
+    .success-muted{color:#64748b}
+    .success-total{font-size:18px;font-weight:800;border-top:1px solid #e5eaf1;margin-top:10px;padding-top:16px}
+    .success-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+    .success-button{display:inline-block;padding:13px 18px;border-radius:10px;text-decoration:none;font-weight:700;background:#1d4ed8;color:white}
+    .success-button.secondary{background:#eff6ff;color:#1d4ed8}
+    @media(max-width:520px){.success-card{padding:23px}.success-card h1{font-size:24px}.success-line{font-size:13px}}
+</style>
+
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-icon">✓</div>
+        <h1>Votre commande a bien été enregistrée !</h1>
+        <p class="success-intro">
+            Merci pour votre confiance. Votre commande est enregistrée et sera traitée par notre équipe.
+            Le paiement sera effectué à la livraison.
+        </p>
+
+        <div class="success-number">
+            <span>Numéro de commande</span>
+            <strong>{{ $order->order_number }}</strong>
+        </div>
+
+        <div class="success-section">
+            <h2>État de la commande</h2>
+            <div class="success-line">
+                <span class="success-muted">Statut</span>
+                <strong>En attente de confirmation</strong>
+            </div>
+            <div class="success-line">
+                <span class="success-muted">Paiement</span>
+                <strong>À la livraison — non payé</strong>
+            </div>
+        </div>
+
+        <div class="success-section">
+            <h2>Articles commandés</h2>
+            @foreach ($order->items as $item)
+                <div class="success-line">
+                    <span>{{ $item->product_name }} × {{ $item->quantity }}</span>
+                    <strong>{{ number_format($item->line_total, 0, ',', ' ') }} GNF</strong>
+                </div>
+            @endforeach
+
+            <div class="success-line">
+                <span class="success-muted">Livraison</span>
+                <strong>{{ number_format($order->shipping_fee, 0, ',', ' ') }} GNF</strong>
+            </div>
+            <div class="success-line success-total">
+                <span>Total à payer</span>
+                <span>{{ number_format($order->grand_total, 0, ',', ' ') }} GNF</span>
+            </div>
+        </div>
+
+        <div class="success-section">
+            <h2>Adresse de livraison</h2>
+            <p style="line-height:1.7;margin:0">
+                <strong>{{ $order->recipient_name }}</strong><br>
+                {{ $order->shipping_address_line1 }}<br>
+                @if ($order->shipping_address_line2)
+                    {{ $order->shipping_address_line2 }}<br>
+                @endif
+                {{ $order->shipping_city }}
+                @if ($order->shipping_region), {{ $order->shipping_region }}@endif<br>
+                {{ $order->shipping_country }}<br>
+                Téléphone : {{ $order->customer_phone }}
+            </p>
+        </div>
+
+        <div class="success-actions">
+            <a class="success-button" href="{{ route('home') }}">Retour à la boutique</a>
+            @auth
+                <a class="success-button secondary" href="{{ route('store.account') }}">Mon compte</a>
+            @endauth
+        </div>
+    </div>
+</div>
+@endsection

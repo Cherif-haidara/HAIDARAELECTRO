@@ -126,7 +126,26 @@ class StoreController extends Controller
 
     public function account()
     {
-        return view('store.account');
+        $customer = auth()->user();
+
+        $orders = $customer->orders()
+            ->withCount('items')
+            ->latest('created_at')
+            ->limit(3)
+            ->get();
+
+        $statistics = [
+            'total' => $customer->orders()->count(),
+            'pending' => $customer->orders()
+                ->where('status', 'pending')->count(),
+            'in_progress' => $customer->orders()
+                ->whereIn('status', ['confirmed', 'processing', 'shipped'])
+                ->count(),
+            'delivered' => $customer->orders()
+                ->where('status', 'delivered')->count(),
+        ];
+
+        return view('store.account', compact('orders', 'statistics'));
     }
 
     public function cart()

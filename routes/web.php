@@ -6,8 +6,14 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\DeliveryController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\Store\CustomerAuthController;
+use App\Http\Controllers\Store\CustomerOrderController;
+use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Middleware\EnsureUserIsCustomer;
 use App\Models\Category;
 use App\Models\Product;
@@ -72,8 +78,46 @@ Route::get('/mon-compte', [StoreController::class, 'account'])
     ->middleware(EnsureUserIsCustomer::class)
     ->name('store.account');
 
-Route::get('/panier', [StoreController::class, 'cart'])
+Route::get('/mon-compte/commandes', [CustomerOrderController::class, 'index'])
+    ->middleware(EnsureUserIsCustomer::class)
+    ->name('store.orders.index');
+
+Route::get('/mon-compte/commandes/{order}/document', [CustomerOrderController::class, 'downloadDocument'])
+    ->whereNumber('order')
+    ->middleware(EnsureUserIsCustomer::class)
+    ->name('store.orders.document');
+
+Route::get('/mon-compte/commandes/{order}', [CustomerOrderController::class, 'show'])
+    ->whereNumber('order')
+    ->middleware(EnsureUserIsCustomer::class)
+    ->name('store.orders.show');
+
+
+// GESTION DU PANIER
+Route::get('/panier', [CartController::class, 'index'])
     ->name('store.cart');
+
+Route::post('/panier/ajouter/{product}', [CartController::class, 'add'])
+    ->name('store.cart.add');
+
+Route::post('/panier/{product}/modifier', [CartController::class, 'update'])
+    ->name('store.cart.update');
+
+Route::delete('/panier/{product}/supprimer', [CartController::class, 'remove'])
+    ->name('store.cart.remove');
+
+// COMMANDE ET PAIEMENT A LA LIVRAISON
+Route::get('/commande', [CheckoutController::class, 'index'])
+    ->name('store.checkout');
+
+Route::post('/commande', [CheckoutController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('store.checkout.store');
+
+Route::get('/commande/confirmation/{orderNumber}', [CheckoutController::class, 'success'])
+    ->middleware('signed:relative')
+    ->name('store.checkout.success');
+
 
 // AUTHENTIFICATION CLIENT
 Route::get('/inscription', [CustomerAuthController::class, 'showRegister'])
@@ -125,6 +169,53 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', [DashboardController::class, 'index'])
             ->name('dashboard');
+
+        // GESTION DES COMMANDES
+        Route::get('/orders', [OrderController::class, 'index'])
+            ->name('orders.index');
+
+        Route::get('/orders/{order}/pdf', [OrderController::class, 'downloadPdf'])
+            ->whereNumber('order')
+            ->name('orders.pdf');
+
+        Route::get('/orders/{order}', [OrderController::class, 'show'])
+            ->whereNumber('order')
+            ->name('orders.show');
+
+        // GESTION DES PAIEMENTS
+        Route::get('/payments', [PaymentController::class, 'index'])
+            ->name('payments.index');
+
+        Route::get('/payments/{payment}', [PaymentController::class, 'show'])
+            ->whereNumber('payment')
+            ->name('payments.show');
+
+        // GESTION DES LIVRAISONS
+        Route::get('/deliveries', [DeliveryController::class, 'index'])
+            ->name('deliveries.index');
+
+        Route::get('/deliveries/{delivery}', [DeliveryController::class, 'show'])
+            ->whereNumber('delivery')
+            ->name('deliveries.show');
+
+        // ACTIONS DE GESTION DES COMMANDES
+        Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])
+            ->whereNumber('order')->name('orders.confirm');
+
+        Route::post('/orders/{order}/prepare', [OrderController::class, 'prepare'])
+            ->whereNumber('order')->name('orders.prepare');
+
+        Route::post('/orders/{order}/ship', [OrderController::class, 'ship'])
+            ->whereNumber('order')->name('orders.ship');
+
+        Route::post('/orders/{order}/deliver', [OrderController::class, 'deliver'])
+            ->whereNumber('order')->name('orders.deliver');
+
+        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+            ->whereNumber('order')->name('orders.cancel');
+
+        Route::post('/orders/{order}/collect-cash', [OrderController::class, 'collectCash'])
+            ->whereNumber('order')->name('orders.collect-cash');
 
         // GESTION DU STOCK
         Route::get('/stock', [StockController::class, 'index'])
