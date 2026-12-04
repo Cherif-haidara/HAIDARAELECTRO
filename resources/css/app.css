@@ -3945,3 +3945,130 @@ button, input {
         margin-left: auto;
     }
 }
+
+/* Logo officiel HAIDARAELECTRO */
+.store-logo-image {
+    display: block;
+    width: 190px;
+    height: 58px;
+    object-fit: contain;
+    object-position: left center;
+    flex-shrink: 0;
+}
+
+.footer-logo-image {
+    width: 190px;
+    height: 65px;
+    object-position: left center;
+}
+
+@media (max-width: 700px) {
+    .store-logo-image {
+        width: 145px;
+        height: 48px;
+    }
+
+    .footer-logo-image {
+        width: 175px;
+        height: 58px;
+    }
+}
+
+/* Logo blanc dans le pied de page */
+.footer-logo-image {
+    filter: brightness(0) invert(1);
+}
+
+/* Conserver les couleurs originales du nouveau logo footer */
+.footer-logo-image {
+    filter: none;
+}
+
+/* Signature du développeur */
+.footer-signature {
+    color: #FFFFFF;
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+.footer-signature strong {
+    color: #3B82F6;
+    font-weight: 800;
+    margin-left: 3px;
+}
+
+/* Défilement animé du bandeau HAIDARAELECTRO */
+.store-announcement {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.announcement-track {
+    display: flex;
+    width: max-content;
+    animation: haidara-announcement-scroll 28s linear infinite;
+    will-change: transform;
+}
+
+.announcement-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex: 0 0 auto;
+    gap: 28px;
+    padding-right: 28px;
+}
+
+.announcement-content span {
+    flex-shrink: 0;
+}
+
+.announcement-separator {
+    color: #3B82F6;
+    font-weight: 900;
+}
+
+@keyframes haidara-announcement-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.store-announcement:hover .announcement-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .announcement-track {
+        animation: none;
+    }
+}
+
+/* Boucle continue et fluide du bandeau */
+@keyframes haidara-announcement-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+
+/* Espacement professionnel entre les messages du bandeau */
+.announcement-content {
+    margin-right: 100vw;
+}
+
+/* Boucle continue : sortie complète à gauche, nouvelle entrée à droite */
+@keyframes haidara-announcement-scroll {
+    from {
+        transform: translateX(100vw);
+    }
+    to {
+        transform: translateX(calc(100vw - 50%));
+    }
+}

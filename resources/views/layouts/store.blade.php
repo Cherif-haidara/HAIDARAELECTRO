@@ -14,17 +14,29 @@
 
 <body>
     <div class="store-announcement">
-        <span>LIVRAISON NATIONALE EN GUINÉE</span>
-        <span class="announcement-separator">|</span>
-        <span>UNE EXPÉRIENCE D'ACHAT SIMPLE ET SÉCURISÉE</span>
+        <div class="announcement-track">
+            <div class="announcement-content">
+                <span>LIVRAISON NATIONALE EN GUINÉE</span>
+                <span class="announcement-separator">✦</span>
+                <span>UNE EXPÉRIENCE D'ACHAT SIMPLE ET SÉCURISÉE</span>
+                <span class="announcement-separator">✦</span>
+            </div>
+            <div class="announcement-content" aria-hidden="true">
+                <span>LIVRAISON NATIONALE EN GUINÉE</span>
+                <span class="announcement-separator">✦</span>
+                <span>UNE EXPÉRIENCE D'ACHAT SIMPLE ET SÉCURISÉE</span>
+                <span class="announcement-separator">✦</span>
+            </div>
+        </div>
     </div>
 
     <header class="store-header">
         <div class="store-header-inner">
 
             <a href="{{ route('home') }}" class="store-logo" aria-label="Accueil HAIDARAELECTRO">
-                <span class="logo-mark">H</span>
-                <span class="logo-name">HAIDARA<span>ELECTRO</span></span>
+                <img src="{{ asset('images/haidara-electro-logo.png') }}"
+                     alt="HAIDARAELECTRO - La technologie qui simplifie votre vie."
+                     class="store-logo-image">
             </a>
 
             <nav class="store-navigation" aria-label="Navigation principale">
@@ -59,7 +71,7 @@
 
                     <a href="{{ route('store.contact') }}"
                        class="nav-link {{ request()->routeIs('store.contact') ? 'active' : '' }}">
-                        SUPPORT
+                        CONTACTEZ-NOUS
                     </a>
                 </div>
             </nav>
@@ -141,10 +153,10 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <a href="{{ url('/') }}" class="store-logo footer-logo">
-                    <span class="logo-mark">H</span>
-                    <span class="logo-name">HAIDARA<span>ELECTRO</span></span>
+                    <img src="{{ asset('images/haidara-electro-footer.png') }}"
+                         alt="HAIDARAELECTRO - La technologie qui simplifie votre vie."
+                         class="store-logo-image footer-logo-image">
                 </a>
-                <p>La technologie à votre portée.</p>
             </div>
 
             <div class="footer-column">
@@ -164,13 +176,16 @@
             <div class="footer-column">
                 <h3>Service client</h3>
                 <a href="{{ route('store.contact') }}">Nous contacter</a>
-                <a href="{{ route('store.contact') }}">Aide et assistance</a>
+                <a href="{{ route('store.help') }}">Aide et assistance</a>
             </div>
         </div>
 
         <div class="footer-bottom">
             <p>© {{ date('Y') }} HAIDARAELECTRO. Tous droits réservés.</p>
             <span>Conçu pour la Guinée 🇬🇳</span>
+            <span class="footer-signature">
+                Développé par <strong>BENNA DIGITAL</strong>
+            </span>
         </div>
     </footer>
 </body>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Mail\ContactMessage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
 
 class StoreController extends Controller
@@ -137,9 +139,32 @@ class StoreController extends Controller
         return view('store.promotions', compact('products'));
     }
 
+    public function help()
+    {
+        return view('store.help');
+    }
+
     public function contact()
     {
         return view('store.contact');
+    }
+
+
+    public function sendContactMessage(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:30'],
+            'message' => ['required', 'string', 'min:10', 'max:5000'],
+        ]);
+
+        Mail::to('haidarawordbusy@gmail.com')
+            ->send(new ContactMessage($validated));
+
+        return redirect()
+            ->route('store.contact')
+            ->with('contact_success', 'Votre message a bien été envoyé. Notre équipe vous répondra rapidement.');
     }
 
     public function account()

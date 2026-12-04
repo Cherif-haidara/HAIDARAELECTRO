@@ -74,6 +74,14 @@ Route::get('/promotions', [StoreController::class, 'promotions'])
 Route::get('/contact', [StoreController::class, 'contact'])
     ->name('store.contact');
 
+Route::get('/aide', [StoreController::class, 'help'])
+    ->name('store.help');
+
+
+Route::post('/contact', [StoreController::class, 'sendContactMessage'])
+    ->middleware('throttle:5,1')
+    ->name('store.contact.send');
+
 Route::get('/mon-compte', [StoreController::class, 'account'])
     ->middleware(EnsureUserIsCustomer::class)
     ->name('store.account');
