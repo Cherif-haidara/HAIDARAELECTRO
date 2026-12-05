@@ -1,6 +1,6 @@
 @extends('layouts.store')
 
-@section('title', 'Commande confirmée')
+@section('title', 'Suivi de votre commande')
 
 @section('content')
 <style>
@@ -26,11 +26,22 @@
 <div class="success-page">
     <div class="success-card">
         <div class="success-icon">✓</div>
-        <h1>Votre commande a bien été enregistrée !</h1>
-        <p class="success-intro">
-            Merci pour votre confiance. Votre commande est enregistrée et sera traitée par notre équipe.
-            Le paiement sera effectué à la livraison.
-        </p>
+
+        @if ($order->status === 'awaiting_shipping_fee')
+            <h1>Votre demande a bien été enregistrée !</h1>
+            <p class="success-intro">
+                Merci pour votre confiance. Notre équipe va calculer les frais de livraison
+                selon votre destination. Vous recevrez une proposition à accepter avant
+                la confirmation définitive de votre commande.
+                Aucun stock n'est réservé et aucun paiement n'est demandé à cette étape.
+            </p>
+        @else
+            <h1>Votre commande a bien été enregistrée !</h1>
+            <p class="success-intro">
+                Merci pour votre confiance. Votre commande est enregistrée et sera traitée
+                par notre équipe. Le paiement sera effectué en espèces à la livraison.
+            </p>
+        @endif
 
         <div class="success-number">
             <span>Numéro de commande</span>
@@ -41,11 +52,23 @@
             <h2>État de la commande</h2>
             <div class="success-line">
                 <span class="success-muted">Statut</span>
-                <strong>En attente de confirmation</strong>
+                <strong>
+                    @if ($order->status === 'awaiting_shipping_fee')
+                        En attente du devis de livraison
+                    @else
+                        En attente de traitement
+                    @endif
+                </strong>
             </div>
             <div class="success-line">
                 <span class="success-muted">Paiement</span>
-                <strong>À la livraison — non payé</strong>
+                <strong>
+                    @if ($order->status === 'awaiting_shipping_fee')
+                        Non demandé — en attente de votre accord
+                    @else
+                        À la livraison — non payé
+                    @endif
+                </strong>
             </div>
         </div>
 
@@ -60,10 +83,20 @@
 
             <div class="success-line">
                 <span class="success-muted">Livraison</span>
-                <strong>{{ number_format($order->shipping_fee, 0, ',', ' ') }} GNF</strong>
+                <strong>
+                    @if ($order->status === 'awaiting_shipping_fee')
+                        À déterminer
+                    @else
+                        Gratuite
+                    @endif
+                </strong>
             </div>
             <div class="success-line success-total">
-                <span>Total à payer</span>
+                <span>
+                    {{ $order->status === 'awaiting_shipping_fee'
+                        ? 'Sous-total hors livraison'
+                        : 'Total à payer' }}
+                </span>
                 <span>{{ number_format($order->grand_total, 0, ',', ' ') }} GNF</span>
             </div>
         </div>

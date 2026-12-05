@@ -168,9 +168,9 @@
 
             <div class="footer-column">
                 <h3>Informations</h3>
-                <a href="{{ route('home') }}">À propos</a>
-                <a href="{{ route('store.contact') }}">Livraison</a>
-                <a href="{{ route('store.contact') }}">Conditions générales</a>
+                <a href="{{ route('store.about') }}">À propos</a>
+                <a href="{{ route('store.delivery') }}">Livraison</a>
+                <a href="{{ route('store.terms') }}">Conditions générales</a>
             </div>
 
             <div class="footer-column">
@@ -188,5 +188,27 @@
             </span>
         </div>
     </footer>
+
+    <!-- WHATSAPP FLOTTANT HAIDARAELECTRO -->
+    <details class="floating-whatsapp">
+        <summary aria-label="Contacter HAIDARAELECTRO sur WhatsApp">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path fill="currentColor" d="M16 3C8.83 3 3 8.75 3 15.83c0 2.5.74 4.93 2.13 7L3.5 29l6.35-1.66A13.1 13.1 0 0 0 16 28.67c7.17 0 13-5.75 13-12.84C29 8.75 23.17 3 16 3zm0 23.5c-1.93 0-3.82-.52-5.45-1.51l-.39-.23-3.77.98 1.01-3.65-.25-.4a10.5 10.5 0 0 1-1.62-5.86C5.53 10 10.22 5.4 16 5.4S26.47 10 26.47 15.83 21.78 26.5 16 26.5zm5.76-7.85c-.32-.16-1.88-.92-2.17-1.02-.29-.1-.5-.16-.71.16-.21.31-.82 1.02-1 1.23-.19.21-.37.24-.69.08-.32-.16-1.35-.49-2.57-1.55-.95-.82-1.59-1.83-1.77-2.14-.18-.31-.02-.48.14-.64.14-.14.32-.37.48-.55.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.69-.97-2.31-.25-.6-.51-.52-.7-.53h-.6c-.21 0-.55.08-.84.4-.29.31-1.1 1.07-1.1 2.6s1.13 3.02 1.29 3.23c.16.21 2.22 3.35 5.38 4.7.75.32 1.34.52 1.8.67.76.24 1.45.2 2 .12.61-.09 1.88-.76 2.14-1.5.26-.73.26-1.36.18-1.5-.08-.13-.29-.21-.61-.37z"/>
+            </svg>
+            <span>WhatsApp</span>
+        </summary>
+
+        <div class="floating-whatsapp-menu">
+            <strong>Contactez notre équipe</strong>
+            <a href="https://wa.me/224621271027" target="_blank" rel="noopener noreferrer">
+                🇬🇳 WhatsApp Guinée
+                <small>+224 621 27 10 27</small>
+            </a>
+            <a href="https://wa.me/21658814437" target="_blank" rel="noopener noreferrer">
+                🇹🇳 WhatsApp Tunisie
+                <small>+216 58 814 437</small>
+            </a>
+        </div>
+    </details>
 </body>
 </html>

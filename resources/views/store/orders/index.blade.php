@@ -6,6 +6,8 @@
 @php
     $statusLabels = [
         'pending' => 'En attente',
+        'awaiting_shipping_fee' => 'Frais de livraison à calculer',
+        'awaiting_customer_confirmation' => 'En attente de votre réponse',
         'confirmed' => 'Confirmée',
         'processing' => 'En préparation',
         'shipped' => 'Expédiée',
@@ -37,6 +39,18 @@
             <span class="customer-stat-label">En attente</span>
             <strong>{{ $statistics['pending'] }}</strong>
             <small>À confirmer</small>
+        </article>
+        <article class="customer-stat-card">
+            <span class="customer-stat-icon amber">⌛</span>
+            <span class="customer-stat-label">Frais à calculer</span>
+            <strong>{{ $statistics['awaiting_shipping_fee'] }}</strong>
+            <small>Devis de livraison en préparation</small>
+        </article>
+        <article class="customer-stat-card">
+            <span class="customer-stat-icon amber">◷</span>
+            <span class="customer-stat-label">Devis à valider</span>
+            <strong>{{ $statistics['awaiting_customer_confirmation'] }}</strong>
+            <small>Votre réponse est attendue</small>
         </article>
         <article class="customer-stat-card">
             <span class="customer-stat-icon blue">↗</span>

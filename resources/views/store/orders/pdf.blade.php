@@ -31,18 +31,10 @@
             margin-bottom: 23px;
         }
 
-        .brand {
-            color: #1d318b;
-            font-size: 23px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-
-        .brand-subtitle {
-            color: #718096;
-            font-size: 9px;
-            letter-spacing: 2px;
-            margin-top: 3px;
+        .brand-logo {
+            width: 220px;
+            height: auto;
+            display: block;
         }
 
         .document-label {
@@ -307,8 +299,11 @@
 <table class="header">
     <tr>
         <td>
-            <div class="brand">HAIDARAELECTRO</div>
-            <div class="brand-subtitle">COMMERCE & TECHNOLOGIE</div>
+            <img
+                src="{{ public_path('images/haidara-electro-logo.png') }}"
+                class="brand-logo"
+                alt="HAIDARAELECTRO"
+            >
         </td>
         <td style="text-align:right; vertical-align:bottom;">
             <div class="document-label">Document commercial</div>

@@ -6,6 +6,8 @@
 @php
     $statusLabels = [
         'pending' => 'En attente',
+        'awaiting_shipping_fee' => 'Frais de livraison à calculer',
+        'awaiting_customer_confirmation' => 'En attente de votre réponse',
         'confirmed' => 'Confirmée',
         'processing' => 'En préparation',
         'shipped' => 'Expédiée',
@@ -108,8 +110,20 @@
                     @if($order->discount_total > 0)
                         <div><span>Réduction</span><strong>- {{ number_format($order->discount_total, 0, ',', ' ') }} {{ $order->currency }}</strong></div>
                     @endif
-                    <div><span>Livraison</span><strong>{{ number_format($order->shipping_fee, 0, ',', ' ') }} {{ $order->currency }}</strong></div>
-                    <div class="detail-grand-total"><span>Total</span><strong>{{ number_format($order->grand_total, 0, ',', ' ') }} {{ $order->currency }}</strong></div>
+                    <div>
+                        <span>Livraison</span>
+                        <strong>
+                            @if($order->status === 'awaiting_shipping_fee')
+                                À déterminer
+                            @else
+                                {{ number_format($order->shipping_fee, 0, ',', ' ') }} {{ $order->currency }}
+                            @endif
+                        </strong>
+                    </div>
+                    <div class="detail-grand-total">
+                        <span>{{ $order->status === 'awaiting_shipping_fee' ? 'Sous-total provisoire' : 'Total' }}</span>
+                        <strong>{{ number_format($order->grand_total, 0, ',', ' ') }} {{ $order->currency }}</strong>
+                    </div>
                     <div><span>Montant payé</span><strong>{{ number_format($order->amount_paid, 0, ',', ' ') }} {{ $order->currency }}</strong></div>
                 </div>
             </section>
@@ -130,6 +144,10 @@
                         <p>Votre commande est en cours de préparation.</p>
                     @elseif($order->status === 'confirmed')
                         <p>Votre commande a été confirmée par notre équipe.</p>
+                    @elseif($order->status === 'awaiting_shipping_fee')
+                        <p>Votre commande est enregistrée. Notre équipe prépare le devis des frais de livraison pour votre destination. Aucun paiement ni réservation de stock n'est effectué à cette étape.</p>
+                    @elseif($order->status === 'awaiting_customer_confirmation')
+                        <p>Votre devis de livraison est prêt. Consultez le message WhatsApp envoyé par notre équipe pour accepter ou refuser la proposition avant son expiration.</p>
                     @else
                         <p>Votre commande est enregistrée et en attente de confirmation.</p>
                     @endif
@@ -274,6 +292,13 @@
     border-left-color:#15945a;
 }
 .tracking-current--delivered > strong { color:#137447; }
+.tracking-current--awaiting_shipping_fee,
+.tracking-current--awaiting_customer_confirmation {
+    background:#fff7ed;
+    border-left-color:#d97706;
+}
+.tracking-current--awaiting_shipping_fee > strong,
+.tracking-current--awaiting_customer_confirmation > strong { color:#92400e; }
 .tracking-current--cancelled {
     background:#fff0f0;
     border-left-color:#dc2626;
@@ -308,7 +333,8 @@
 .payment-entry { display:grid; gap:9px; padding:13px 0; border-bottom:1px solid #edf0f5; color:#334155; font-size:14px; }
 .payment-entry:first-of-type { padding-top:0; }
 .payment-entry span,.payment-entry small { color:#64748b; }
-.status-pending { background:#fff7df; color:#946200; }
+.status-pending,.status-awaiting_shipping_fee { background:#fff7df; color:#946200; }
+.status-awaiting_customer_confirmation { background:#fce7f3; color:#9d174d; }
 .status-confirmed,.status-processing { background:#eaf2ff; color:#2454a6; }
 .status-shipped { background:#f1eaff; color:#7041a6; }
 .status-delivered { background:#e6f7ee; color:#137447; }

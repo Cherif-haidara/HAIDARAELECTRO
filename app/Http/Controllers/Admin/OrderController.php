@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -25,6 +26,8 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $statuses = [
+            'awaiting_shipping_fee',
+            'awaiting_customer_confirmation',
             'pending', 'confirmed', 'processing',
             'shipped', 'delivered', 'cancelled',
         ];
@@ -71,6 +74,8 @@ class OrderController extends Controller
 
         $stats = [
             'total' => Order::count(),
+            'awaiting_shipping_fee' => Order::where('status', 'awaiting_shipping_fee')->count(),
+            'awaiting_customer_confirmation' => Order::where('status', 'awaiting_customer_confirmation')->count(),
             'pending' => Order::where('status', 'pending')->count(),
             'processing' => Order::whereIn('status', ['confirmed', 'processing'])->count(),
             'delivered' => Order::where('status', 'delivered')->count(),
@@ -118,7 +123,108 @@ class OrderController extends Controller
             ])
             ->findOrFail($order);
 
-        return view('admin.orders.show', compact('order'));
+        $shippingQuoteUrl = null;
+        $whatsappUrl = null;
+
+        if ($order->status === 'awaiting_customer_confirmation') {
+            $shippingQuoteUrl = url(URL::temporarySignedRoute(
+                'store.checkout.quote',
+                now()->addHours(72),
+                ['orderNumber' => $order->order_number],
+                false
+            ));
+
+            $phone = preg_replace('/\\D+/', '', $order->customer_phone);
+
+            if ($phone && !str_starts_with($phone, '224')) {
+                $phone = '224' . ltrim($phone, '0');
+            }
+
+            if ($phone) {
+                $message = "Bonjour {$order->customer_name},\\n\\n"
+                    . "Votre proposition de livraison HAIDARAELECTRO est prête.\\n"
+                    . "Commande : {$order->order_number}\\n"
+                    . "Destination : {$order->shipping_city}\\n"
+                    . "Sous-total : " . number_format($order->items_subtotal - $order->discount_total, 0, ',', ' ') . " GNF\\n"
+                    . "Frais de livraison : " . number_format($order->shipping_fee, 0, ',', ' ') . " GNF\\n"
+                    . "Total à payer à la livraison : " . number_format($order->grand_total, 0, ',', ' ') . " GNF\\n\\n"
+                    . "Pour accepter ou refuser cette proposition, veuillez ouvrir ce lien sécurisé :\\n"
+                    . $shippingQuoteUrl . "\\n\\n"
+                    . "Ce lien est valable pendant 72 heures. Merci pour votre confiance.";
+
+                $whatsappUrl = 'https://wa.me/' . $phone . '?text=' . rawurlencode($message);
+            }
+        }
+
+        return view('admin.orders.show', compact(
+            'order',
+            'shippingQuoteUrl',
+            'whatsappUrl'
+        ));
+    }
+
+    /**
+     * Définir les frais de livraison et envoyer la commande au client pour accord.
+     */
+    public function setShippingFee(Request $request, int $order)
+    {
+        $validated = $request->validate([
+            'shipping_fee' => ['required', 'integer', 'min:0', 'max:2000000000'],
+        ]);
+
+        DB::transaction(function () use ($order, $validated) {
+            $lockedOrder = Order::query()
+                ->whereKey($order)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedOrder->status !== 'awaiting_shipping_fee') {
+                throw ValidationException::withMessages([
+                    'shipping_fee' => 'Cette commande n’est plus en attente de calcul des frais de livraison.',
+                ]);
+            }
+
+            $delivery = Delivery::query()
+                ->where('order_id', $lockedOrder->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$delivery) {
+                throw ValidationException::withMessages([
+                    'delivery' => 'Aucune livraison associée à cette commande.',
+                ]);
+            }
+
+            $previousStatus = $lockedOrder->status;
+            $shippingFee = (int) $validated['shipping_fee'];
+
+            $lockedOrder->shipping_fee = $shippingFee;
+            $lockedOrder->grand_total = max(
+                0,
+                $lockedOrder->items_subtotal
+                + $shippingFee
+                - $lockedOrder->discount_total
+            );
+            $lockedOrder->status = 'awaiting_customer_confirmation';
+            $lockedOrder->save();
+
+            $delivery->delivery_fee = $shippingFee;
+            $delivery->save();
+
+            OrderStatusHistory::create([
+                'order_id' => $lockedOrder->id,
+                'changed_by' => Auth::id(),
+                'from_status' => $previousStatus,
+                'to_status' => 'awaiting_customer_confirmation',
+                'notes' => 'Frais de livraison fixés à '
+                    . number_format($shippingFee, 0, ',', ' ')
+                    . ' GNF. En attente de l’accord du client.',
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('success', 'Les frais de livraison ont été enregistrés. La commande attend maintenant l’accord du client.');
     }
 
     public function confirm(Request $request, int $order)

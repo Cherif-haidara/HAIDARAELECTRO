@@ -108,8 +108,12 @@
         </div>
 
         @if($products->hasPages())
+            <p class="catalog-pagination-summary">
+                Affichage de {{ $products->firstItem() }} à {{ $products->lastItem() }}
+                sur {{ $products->total() }} résultats
+            </p>
             <div class="promo-pagination">
-                {{ $products->links() }}
+                {{ $products->onEachSide(1)->links('vendor.pagination.haidara') }}
             </div>
         @endif
     @else

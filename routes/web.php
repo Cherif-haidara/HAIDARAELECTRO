@@ -71,6 +71,15 @@ Route::get('/categories/{category:slug}', [StoreController::class, 'category'])
 Route::get('/promotions', [StoreController::class, 'promotions'])
     ->name('store.promotions');
 
+Route::get('/a-propos', [StoreController::class, 'about'])
+    ->name('store.about');
+
+Route::get('/livraison', [StoreController::class, 'delivery'])
+    ->name('store.delivery');
+
+Route::get('/conditions-generales', [StoreController::class, 'terms'])
+    ->name('store.terms');
+
 Route::get('/contact', [StoreController::class, 'contact'])
     ->name('store.contact');
 
@@ -121,6 +130,10 @@ Route::get('/commande', [CheckoutController::class, 'index'])
 Route::post('/commande', [CheckoutController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('store.checkout.store');
+
+Route::match(['GET', 'POST'], '/commande/proposition/{orderNumber}', [CheckoutController::class, 'shippingQuote'])
+    ->middleware(['signed:relative', 'throttle:10,1'])
+    ->name('store.checkout.quote');
 
 Route::get('/commande/confirmation/{orderNumber}', [CheckoutController::class, 'success'])
     ->middleware('signed:relative')
@@ -207,6 +220,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('deliveries.show');
 
         // ACTIONS DE GESTION DES COMMANDES
+        Route::post('/orders/{order}/shipping-fee', [OrderController::class, 'setShippingFee'])
+            ->whereNumber('order')->name('orders.shipping-fee');
+
         Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])
             ->whereNumber('order')->name('orders.confirm');
 

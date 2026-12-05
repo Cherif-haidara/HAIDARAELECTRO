@@ -39,7 +39,7 @@
 
         .stats {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 16px;
             margin-bottom: 22px;
         }
@@ -66,7 +66,7 @@
 
         .filters {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
             gap: 12px;
             padding: 20px;
             margin-bottom: 20px;
@@ -181,7 +181,8 @@
             white-space: nowrap;
         }
 
-        .pending { background: #FEF3C7; color: #92400E; }
+        .pending, .awaiting_shipping_fee { background: #FEF3C7; color: #92400E; }
+        .awaiting_customer_confirmation { background: #FCE7F3; color: #9D174D; }
         .confirmed, .processing { background: #DBEAFE; color: #1E40AF; }
         .shipped { background: #E0E7FF; color: #4338CA; }
         .delivered, .paid { background: #DCFCE7; color: #166534; }
@@ -257,6 +258,16 @@
         </div>
 
         <div class="stat">
+            <div class="stat-label">DEVIS À CALCULER</div>
+            <div class="stat-value">{{ number_format($stats['awaiting_shipping_fee'], 0, ',', ' ') }}</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">DEVIS EN ATTENTE DU CLIENT</div>
+            <div class="stat-value">{{ number_format($stats['awaiting_customer_confirmation'], 0, ',', ' ') }}</div>
+        </div>
+
+        <div class="stat">
             <div class="stat-label">EN ATTENTE</div>
             <div class="stat-value">{{ number_format($stats['pending'], 0, ',', ' ') }}</div>
         </div>
@@ -285,6 +296,8 @@
             @foreach($statuses as $status)
                 <option value="{{ $status }}" @selected(request('status') === $status)>
                     @switch($status)
+                        @case('awaiting_shipping_fee') Frais de livraison à calculer @break
+                        @case('awaiting_customer_confirmation') En attente de réponse du client @break
                         @case('pending') En attente @break
                         @case('confirmed') Confirmée @break
                         @case('processing') En traitement @break
@@ -385,6 +398,8 @@
                             <td>
                                 <span class="status {{ $order->status }}">
                                     @switch($order->status)
+                                        @case('awaiting_shipping_fee') Frais de livraison à calculer @break
+                                        @case('awaiting_customer_confirmation') En attente de réponse du client @break
                                         @case('pending') En attente @break
                                         @case('confirmed') Confirmée @break
                                         @case('processing') En traitement @break

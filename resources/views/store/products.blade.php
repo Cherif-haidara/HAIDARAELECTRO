@@ -69,7 +69,15 @@
                 </article>
             @endforeach
         </div>
-        <div style="margin-top:30px">{{ $products->links() }}</div>
+        @if($products->hasPages())
+            <div class="catalog-pagination">
+                <p class="catalog-pagination-summary">
+                    Affichage de {{ $products->firstItem() }} à {{ $products->lastItem() }}
+                    sur {{ $products->total() }} résultats
+                </p>
+                {{ $products->onEachSide(1)->links('vendor.pagination.haidara') }}
+            </div>
+        @endif
     @else
         <div class="empty-products">
             <div class="empty-products-icon">✦</div>

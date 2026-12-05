@@ -139,6 +139,22 @@ class StoreController extends Controller
         return view('store.promotions', compact('products'));
     }
 
+
+    public function about()
+    {
+        return view('store.about');
+    }
+
+    public function delivery()
+    {
+        return view('store.delivery');
+    }
+
+    public function terms()
+    {
+        return view('store.terms');
+    }
+
     public function help()
     {
         return view('store.help');

@@ -14,7 +14,7 @@ class CustomerOrderController extends Controller
         $data = $request->validate([
             'status' => [
                 'nullable',
-                'in:pending,confirmed,processing,shipped,delivered,cancelled',
+                'in:pending,awaiting_shipping_fee,awaiting_customer_confirmation,confirmed,processing,shipped,delivered,cancelled',
             ],
         ]);
 
@@ -32,6 +32,10 @@ class CustomerOrderController extends Controller
         $statistics = [
             'total' => Auth::user()->orders()->count(),
             'pending' => Auth::user()->orders()->where('status', 'pending')->count(),
+            'awaiting_shipping_fee' => Auth::user()->orders()
+                ->where('status', 'awaiting_shipping_fee')->count(),
+            'awaiting_customer_confirmation' => Auth::user()->orders()
+                ->where('status', 'awaiting_customer_confirmation')->count(),
             'processing' => Auth::user()->orders()
                 ->whereIn('status', ['confirmed', 'processing', 'shipped'])
                 ->count(),

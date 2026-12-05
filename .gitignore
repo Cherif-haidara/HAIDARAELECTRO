@@ -38,3 +38,10 @@ Thumbs.db
 *.sql
 /routes/web.php.backup-*
 /json
+
+# Fichiers de sauvegarde temporaires
+*.backup-*
+*.backup-*
+
+# Images en attente de validation
+/public/images/categories-a-verifier/

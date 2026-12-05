@@ -91,7 +91,8 @@
             font-weight: 700;
         }
 
-        .pending { background: #FEF3C7; color: #92400E; }
+        .pending, .awaiting_shipping_fee { background: #FEF3C7; color: #92400E; }
+        .awaiting_customer_confirmation { background: #FFEDD5; color: #9A3412; }
         .confirmed, .processing { background: #DBEAFE; color: #1E40AF; }
         .shipped { background: #E0E7FF; color: #4338CA; }
         .delivered, .paid, .succeeded { background: #DCFCE7; color: #166534; }
@@ -296,11 +297,21 @@
 
                     <div class="total-line">
                         <span class="muted">Livraison</span>
-                        <strong>{{ number_format($order->shipping_fee, 0, ',', ' ') }} {{ $order->currency }}</strong>
+                        <strong>
+                            @if($order->status === 'awaiting_shipping_fee')
+                                À déterminer
+                            @else
+                                {{ number_format($order->shipping_fee, 0, ',', ' ') }} {{ $order->currency }}
+                            @endif
+                        </strong>
                     </div>
 
                     <div class="total-line grand-total">
-                        <span>Total commande</span>
+                        <span>
+                            {{ $order->status === 'awaiting_shipping_fee'
+                                ? 'Sous-total provisoire'
+                                : 'Total commande' }}
+                        </span>
                         <span>{{ number_format($order->grand_total, 0, ',', ' ') }} {{ $order->currency }}</span>
                     </div>
 
@@ -439,6 +450,8 @@
                     <span class="status {{ $order->status }}">
                         {{ [
                             'pending' => 'En attente',
+                            'awaiting_shipping_fee' => 'En attente du devis',
+                            'awaiting_customer_confirmation' => 'En attente de l’accord client',
                             'confirmed' => 'Confirmée',
                             'processing' => 'En traitement',
                             'shipped' => 'Expédiée',
@@ -474,6 +487,78 @@
 
                 <div style="margin-top:22px; border-top:1px solid #E2E8F0; padding-top:18px;">
                     <h3 style="font-size:14px;">Actions administrateur</h3>
+
+                    @if($order->status === 'awaiting_shipping_fee')
+                        <div style="padding:13px;margin:12px 0;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;">
+                            <strong style="display:block;color:#9A3412;font-size:13px;margin-bottom:6px;">
+                                Devis de livraison à préparer
+                            </strong>
+                            <p class="record-detail" style="margin:0 0 12px;">
+                                Saisissez les frais correspondant à la destination du client.
+                                Le montant final lui sera ensuite soumis pour accord.
+                            </p>
+
+                            <form method="POST"
+                                  action="{{ route('admin.orders.shipping-fee', $order->id) }}">
+                                @csrf
+
+                                <label class="info-label" for="shipping_fee">
+                                    Frais de livraison (GNF)
+                                </label>
+                                <input
+                                    id="shipping_fee"
+                                    type="number"
+                                    name="shipping_fee"
+                                    min="0"
+                                    max="2000000000"
+                                    step="1"
+                                    required
+                                    value="{{ old('shipping_fee', $order->shipping_fee) }}"
+                                    placeholder="Ex. 50000"
+                                    style="width:100%;padding:11px;margin:5px 0 12px;border:1px solid #CBD5E1;border-radius:7px;"
+                                >
+
+                                <button class="button" type="submit"
+                                    style="border:0;cursor:pointer;width:100%;">
+                                    Enregistrer les frais et préparer la proposition
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+
+                    @if($order->status === 'awaiting_customer_confirmation')
+                        <div style="padding:15px;margin:12px 0;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;">
+                            <strong style="display:block;color:#1E40AF;font-size:14px;margin-bottom:8px;">
+                                Proposition prête à envoyer au client
+                            </strong>
+
+                            <p class="record-detail" style="margin:0 0 12px;">
+                                Le devis est enregistré. Envoyez-le au client pour qu'il puisse
+                                accepter ou refuser la proposition depuis son téléphone.
+                                Le lien sécurisé expire dans 72 heures.
+                            </p>
+
+                            @if($whatsappUrl)
+                                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"
+                                   class="button"
+                                   style="display:block;text-align:center;background:#15803D;margin-bottom:10px;">
+                                    Ouvrir WhatsApp et envoyer le devis
+                                </a>
+                            @else
+                                <p class="record-detail" style="color:#B91C1C;">
+                                    Numéro de téléphone absent ou invalide. Vérifiez les coordonnées du client.
+                                </p>
+                            @endif
+
+                            @if($shippingQuoteUrl)
+                                <button type="button" class="button button-secondary"
+                                    onclick="navigator.clipboard.writeText(@js($shippingQuoteUrl)).then(() => this.textContent = 'Lien copié')"
+                                    style="width:100%;border:0;cursor:pointer;">
+                                    Copier le lien sécurisé
+                                </button>
+                            @endif
+                        </div>
+                    @endif
 
                     @if(session('success'))
                         <div style="padding:12px; margin:12px 0; background:#DCFCE7; color:#166534; border-radius:8px; font-size:13px;">

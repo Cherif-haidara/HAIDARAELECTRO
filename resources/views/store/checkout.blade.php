@@ -197,10 +197,15 @@
                     @endif
                     <div class="checkout-summary-item">
                         <span>Livraison</span>
-                        <strong>Gratuite</strong>
+                        <strong>Conakry : gratuite</strong>
                     </div>
+                    <p class="checkout-muted">
+                        Pour les autres villes de Guinée, les frais de livraison
+                        seront calculés par notre équipe et soumis à votre accord
+                        avant confirmation de la commande.
+                    </p>
                     <div class="checkout-total">
-                        <span>Total à payer</span>
+                        <span>Sous-total hors livraison</span>
                         <span>{{ number_format($total, 0, ',', ' ') }} GNF</span>
                     </div>
 
